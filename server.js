@@ -31,6 +31,10 @@ class Player {
     this.ws = ws;
     this.position = this.getSpawnPosition();
     this.rotation = { x: 0, y: 0, z: 0 };
+    this.animState = {
+      grounded: true,
+      movement: 0,
+    };
     this.lastUpdate = Date.now();
     this.isActive = true;
   }
@@ -41,9 +45,10 @@ class Player {
     return { ...spawn };
   }
 
-  updateTransform(position, rotation) {
+  updateTransform(position, rotation, animState) {
     this.position = position;
     this.rotation = rotation;
+    this.animState = { ...animState };
     this.lastUpdate = Date.now();
   }
 
@@ -52,6 +57,7 @@ class Player {
       playerId: this.id,
       position: this.position,
       rotation: this.rotation,
+      animState: this.animState,
     };
   }
 }
@@ -169,7 +175,13 @@ function handlePlayerUpdate(playerId, data) {
 
   const updateData = typeof data === 'string' ? JSON.parse(data) : data;
 
-  player.updateTransform(updateData.position, updateData.rotation);
+  // console.log(`Received update from player ${playerId}:`, updateData);
+
+  player.updateTransform(
+    updateData.position,
+    updateData.rotation,
+    updateData.animState,
+  );
 
   // Broadcast to other players
   broadcastToOthers(playerId, {
